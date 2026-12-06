@@ -481,6 +481,11 @@ export default function App() {
   const lyricRefs = useRef([])
 
   useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+    window.scrollTo(0, 0)
+  }, [])
+
+  useEffect(() => {
     const a = audioRef.current
     if (!a) return
     a.volume = volume
@@ -537,6 +542,7 @@ export default function App() {
   const handleStart = () => {
     setStarted(true)
     setPlaying(true)
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
 
   const openDialogue = (title, text, actions = null) => setDialogue({ open: true, title, text, actions })
