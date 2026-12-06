@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 const LYRICS = [
-  { time: 0, text: '♪ (Add your timed lyrics in src/App.jsx) ♪' },
+  // { time: 0, text: '♪ (Add your timed lyrics in src/App.jsx) ♪' },
   { time: 4, text: "It's the most beautiful time of the year..." },
   { time: 9, text: 'Lights fill the streets, spreading so much cheer' },
   { time: 14, text: 'I should be playing in the winter snow...' },
@@ -376,9 +376,9 @@ function MusicPlayer({ audioRef, playing, setPlaying, currentTime, duration, onS
           USE URL
         </button>
       </div>
-      <p className="text-sm text-[#cbd5e1] mt-3 leading-tight">
+      {/* <p className="text-sm text-[#cbd5e1] mt-3 leading-tight">
         Default: <span className="text-[#ffd166]">public/music/mistletoe.mp3</span>
-      </p>
+      </p> */}
       <audio ref={audioRef} src={audioSrc} preload="metadata" />
     </div>
   )
@@ -476,7 +476,9 @@ export default function App() {
   const [volume, setVolume] = useState(0.8)
   const [dateAnswer, setDateAnswer] = useState('')
   const [audioSrc, setAudioSrc] = useState('/music/mistletoe.mp3')
+  const [lyricOffset, setLyricOffset] = useState(2)
   const audioRef = useRef(null)
+  const lyricRefs = useRef([])
 
   useEffect(() => {
     const a = audioRef.current
@@ -511,12 +513,19 @@ export default function App() {
   }, [])
 
   const activeLyricIndex = useMemo(() => {
-    let idx = 0
+    const t = currentTime + lyricOffset
+    let idx = -1
     for (let i = 0; i < LYRICS.length; i++) {
-      if (currentTime >= LYRICS[i].time) idx = i
+      if (t >= LYRICS[i].time) idx = i
     }
     return idx
-  }, [currentTime])
+  }, [currentTime, lyricOffset])
+
+  useEffect(() => {
+    if (activeLyricIndex < 0) return
+    const el = lyricRefs.current[activeLyricIndex]
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [activeLyricIndex])
 
   const handleUnlock = (e) => {
     e.preventDefault()
@@ -701,13 +710,13 @@ export default function App() {
             FOR SOMEONE SPECIAL
           </h2>
           <p className="mt-4 text-2xl sm:text-3xl text-[#ffafcc]">
-            a cozy little winter world made just for you
+            a cozy little winter world made just for ama phoo phoo
           </p>
         </header>
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-6 lg:gap-4 items-start">
           {/* left column: message + letter */}
-          <div className="order-2 lg:order-1 flex flex-col items-center lg:items-start gap-5">
+          <div className="order-3 lg:order-1 flex flex-col items-center lg:items-start gap-5">
             <div className="pixel-panel p-4 sm:p-5 w-full max-w-md">
               <p className="font-pixel text-[9px] text-[#ffd166] mb-3 leading-relaxed">HOW TO PLAY</p>
               <ul className="text-xl sm:text-2xl text-[#f8f9fa] space-y-2 leading-snug">
@@ -799,15 +808,58 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-                <p className="text-sm text-[#cbd5e1] mt-3 text-center leading-tight">
-                  Replace with your photos in <span className="text-[#ffd166]">public/photos/photo1.jpg</span> (2,3)
-                </p>
               </div>
             </div>
           </div>
 
-          {/* right column: music + lyrics */}
-          <div className="order-3 flex flex-col items-center lg:items-end gap-5">
+          {/* right column: lyrics + music */}
+          <div className="order-2 lg:order-3 flex flex-col items-center lg:items-end gap-5">
+            <div className="pixel-panel p-4 sm:p-5 w-full max-w-[320px] sm:max-w-[360px] border-[#ffd166]">
+              <div className="flex items-center justify-between mb-3 gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl floaty" title="mistletoe">🌿</span>
+                  <p className="font-pixel text-[9px] text-[#ffd166] leading-relaxed">NOW PLAYING LYRICS</p>
+                </div>
+                <span className="font-pixel text-[8px] text-[#ffafcc]">{playing ? 'LIVE' : 'READY'}</span>
+              </div>
+
+              <div className="bg-[#0f1024] border-2 border-[#ffd166] p-3 mb-3 min-h-[72px] flex items-center">
+                <p className="text-2xl sm:text-[28px] leading-snug text-[#ffd166]" style={{ textShadow: '0 0 10px rgba(255,209,102,0.45)' }}>
+                  {activeLyricIndex >= 0 ? LYRICS[activeLyricIndex].text : '♪ press play to see lyrics ♪'}
+                </p>
+              </div>
+
+              <div className="bg-[#0f1024] border-2 border-[#5b568a] p-3 h-52 overflow-auto pixel-scroll">
+                <div className="space-y-3">
+                  {LYRICS.map((line, i) => {
+                    const active = i === activeLyricIndex
+                    return (
+                      <p
+                        key={i}
+                        ref={(el) => { lyricRefs.current[i] = el }}
+                        onClick={() => seek(line.time)}
+                        className={`text-xl leading-snug transition-all cursor-pointer hover:text-[#f8f9fa] ${active ? 'text-[#ffd166] scale-[1.02] origin-left' : 'text-[#94a3b8]'}`}
+                        style={active ? { textShadow: '0 0 8px rgba(255,209,102,0.6)' } : undefined}
+                      >
+                        {active ? '▶ ' : ''}{line.text}
+                      </p>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center gap-2 flex-wrap">
+                <span className="font-pixel text-[7px] text-[#cbd5e1]">SYNC</span>
+                <button onClick={() => setLyricOffset((v) => +(v - 0.5).toFixed(1))} className="pixel-btn bg-[#2a2550] text-white px-2 py-1 text-[8px]">-0.5s</button>
+                <span className="text-lg text-[#ffd166] min-w-[52px] text-center">{lyricOffset > 0 ? '+' : ''}{lyricOffset.toFixed(1)}s</span>
+                <button onClick={() => setLyricOffset((v) => +(v + 0.5).toFixed(1))} className="pixel-btn bg-[#2a2550] text-white px-2 py-1 text-[8px]">+0.5s</button>
+                <span className="text-sm text-[#ffafcc]">lyrics late? press +</span>
+              </div>
+              {/* <p className="text-sm text-[#cbd5e1] mt-2 leading-tight">
+                Tap a lyric line to jump. For perfect sync, set real timestamps in <span className="text-[#ffd166]">LYRICS</span> (src/App.jsx) for your MP3 version.
+              </p> */}
+            </div>
+
             <MusicPlayer
               audioRef={audioRef}
               playing={playing}
@@ -821,32 +873,6 @@ export default function App() {
               onAudioFile={handleAudioFile}
               onAudioUrl={handleAudioUrl}
             />
-
-            <div className="pixel-panel p-4 sm:p-5 w-full max-w-[320px] sm:max-w-[360px]">
-              <div className="flex items-center justify-between mb-3">
-                <p className="font-pixel text-[9px] text-[#ffd166] leading-relaxed">LYRICS</p>
-                <span className="text-2xl floaty" title="mistletoe">🌿</span>
-              </div>
-              <div className="bg-[#0f1024] border-2 border-[#5b568a] p-3 h-56 overflow-auto pixel-scroll">
-                <div className="space-y-3">
-                  {LYRICS.map((line, i) => {
-                    const active = i === activeLyricIndex
-                    return (
-                      <p
-                        key={i}
-                        className={`text-xl leading-snug transition-all ${active ? 'text-[#ffd166] scale-[1.02] origin-left' : 'text-[#94a3b8]'}`}
-                        style={active ? { textShadow: '0 0 8px rgba(255,209,102,0.6)' } : undefined}
-                      >
-                        {active ? '▶ ' : ''}{line.text}
-                      </p>
-                    )
-                  })}
-                </div>
-              </div>
-              <p className="text-sm text-[#cbd5e1] mt-3 leading-tight">
-                Edit the <span className="text-[#ffd166]">LYRICS</span> array in <span className="text-[#ffd166]">src/App.jsx</span> to add full timed lines.
-              </p>
-            </div>
           </div>
         </main>
 
