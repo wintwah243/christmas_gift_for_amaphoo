@@ -521,11 +521,7 @@ export default function App() {
     return idx
   }, [currentTime, lyricOffset])
 
-  useEffect(() => {
-    if (activeLyricIndex < 0) return
-    const el = lyricRefs.current[activeLyricIndex]
-    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  }, [activeLyricIndex])
+
 
   const handleUnlock = (e) => {
     e.preventDefault()
@@ -757,21 +753,9 @@ export default function App() {
             </div>
           </div>
 
-          {/* center: tree */}
-          <div className="order-1 lg:order-2 flex flex-col items-center justify-end pt-2 sm:pt-6">
-            <div className="relative">
-              <div className="absolute -top-6 left-1/2 -translate-x-1/2 font-pixel text-[8px] text-[#ffd166] whitespace-nowrap floaty">
-                click the ornaments & gifts!
-              </div>
-              <PixelTree onOrnamentClick={handleOrnamentClick} onGiftClick={handleGiftClick} />
-            </div>
-            <div className="mt-8 pixel-panel px-4 py-3 bg-[#162b20]">
-              <p className="font-pixel text-[8px] sm:text-[9px] text-[#a7f3d0] text-center leading-relaxed">
-                🎄 UNDER THE MISTLETOE 🎄
-              </p>
-            </div>
-
-            <div className="mt-6 w-full max-w-[520px]">
+          {/* center: photos + tree */}
+          <div className="order-1 lg:order-2 flex flex-col items-center justify-end pt-2 sm:pt-4">
+            <div className="w-full max-w-[520px] mb-6">
               <div className="text-center mb-2">
                 <p className="font-pixel text-[9px] text-[#ffafcc] leading-relaxed">MY FAVORITE VIEW</p>
                 <p className="text-lg text-[#cbd5e1]">hanging on the Christmas lights</p>
@@ -809,6 +793,18 @@ export default function App() {
                   ))}
                 </div>
               </div>
+            </div>
+
+            <div className="relative">
+              <div className="absolute -top-6 left-1/2 -translate-x-1/2 font-pixel text-[8px] text-[#ffd166] whitespace-nowrap floaty">
+                click the ornaments & gifts!
+              </div>
+              <PixelTree onOrnamentClick={handleOrnamentClick} onGiftClick={handleGiftClick} />
+            </div>
+            <div className="mt-8 pixel-panel px-4 py-3 bg-[#162b20]">
+              <p className="font-pixel text-[8px] sm:text-[9px] text-[#a7f3d0] text-center leading-relaxed">
+                🎄 UNDER THE MISTLETOE 🎄
+              </p>
             </div>
           </div>
 
