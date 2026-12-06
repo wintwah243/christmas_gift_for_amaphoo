@@ -944,7 +944,6 @@ export default function App() {
                 <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffd166] leading-relaxed">HER HALL OF FAME</p>
                 <p className="text-2xl text-[#ffafcc] mt-2">a tiny showcase of the girl who stole my heart</p>
               </div>
-              <p className="text-lg text-[#cbd5e1]">replace photos in <span className="text-[#ffd166]">public/photos/</span></p>
             </div>
             <div className="relative overflow-hidden">
               <div className="flex gap-4 marquee-track w-max">
