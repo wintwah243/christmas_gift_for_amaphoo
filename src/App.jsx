@@ -699,7 +699,7 @@ export default function App() {
             </p>
             <form onSubmit={handleUnlock} className="space-y-4">
               <label className="block">
-                <span className="font-pixel text-[8px] text-[#a7f3d0] block mb-2 leading-relaxed">YOUR BIRTHDAY (PASSWORD)</span>
+                <span className="font-pixel text-[8px] text-[#a7f3d0] block mb-2 leading-relaxed">YOUR BIRTHDAY (2051999)</span>
                 <input
                   type="password"
                   inputMode="numeric"
