@@ -463,6 +463,15 @@ const CRUSH_PHOTOS = [
   { src: '/photos/photo3.JPG', caption: 'pretty as always' },
 ]
 
+const MORE_PHOTOS = [
+  { src: '/photos/photo4.jpg', label: 'that smile' },
+  { src: '/photos/photo5.jpg', label: 'so pretty' },
+  { src: '/photos/photo6.jpg', label: 'my favorite' },
+  { src: '/photos/photo7.jpg', label: 'angel vibes' },
+  { src: '/photos/photo8.jpg', label: 'sweetest' },
+  { src: '/photos/photo9.JPG', label: 'dream girl' },
+]
+
 export default function App() {
   const [unlocked, setUnlocked] = useState(false)
   const [birthdayInput, setBirthdayInput] = useState('')
@@ -477,6 +486,15 @@ export default function App() {
   const [dateAnswer, setDateAnswer] = useState('')
   const [audioSrc, setAudioSrc] = useState('/music/mistletoe.mp3')
   const [lyricOffset, setLyricOffset] = useState(2)
+  const [wishName, setWishName] = useState('')
+  const [wishText, setWishText] = useState('')
+  const [sentWishes, setSentWishes] = useState([
+    { from: 'Santa', text: 'Wishing you two the sweetest Christmas ever! 🎄' },
+  ])
+  const [gameScore, setGameScore] = useState(0)
+  const [heartPos, setHeartPos] = useState({ x: 40, y: 40 })
+  const [gameRunning, setGameRunning] = useState(false)
+  const [gameWon, setGameWon] = useState(false)
   const audioRef = useRef(null)
   const lyricRefs = useRef([])
 
@@ -603,6 +621,47 @@ export default function App() {
     setPlaying(true)
   }
 
+  useEffect(() => {
+    if (!gameRunning || gameWon) return
+    const id = setInterval(() => {
+      setHeartPos({
+        x: 10 + Math.random() * 75,
+        y: 10 + Math.random() * 70,
+      })
+    }, 850)
+    return () => clearInterval(id)
+  }, [gameRunning, gameWon])
+
+  const catchHeart = () => {
+    if (!gameRunning || gameWon) return
+    setGameScore((s) => {
+      const next = s + 1
+      if (next >= 10) {
+        setGameWon(true)
+        setGameRunning(false)
+        setSentWishes((w) => [{ from: 'Love Game', text: 'You caught 10 hearts! Reward: one giant virtual hug + a Christmas date coupon 💖' }, ...w])
+      }
+      return next
+    })
+    setHeartPos({ x: 10 + Math.random() * 75, y: 10 + Math.random() * 70 })
+  }
+
+  const startGame = () => {
+    setGameScore(0)
+    setGameWon(false)
+    setGameRunning(true)
+    setHeartPos({ x: 45, y: 45 })
+  }
+
+  const sendWish = (e) => {
+    e.preventDefault()
+    const text = wishText.trim()
+    if (!text) return
+    const from = wishName.trim() || 'Someone sweet'
+    setSentWishes((w) => [{ from, text }, ...w].slice(0, 8))
+    setWishText('')
+  }
+
   return (
     <div className="min-h-screen relative overflow-hidden bg-[#0f1024] text-[#f8f9fa]">
       {/* sky gradient */}
@@ -706,7 +765,7 @@ export default function App() {
       <div className={`relative z-20 min-h-screen flex flex-col transition-opacity duration-700 ${started ? 'opacity-100' : 'opacity-0'}`}>
         <header className="pt-5 sm:pt-8 px-4 text-center">
           <p className="font-pixel text-[9px] sm:text-[11px] text-[#ffd166] tracking-wider mb-3 leading-relaxed">
-            ★ A PIXEL CHRISTMAS GIFT ★
+            ★ A PIXEL CHRISTMAS GIFT from shishi ★
           </p>
           <h2 className="font-pixel text-[16px] sm:text-[24px] md:text-[30px] leading-relaxed text-[#f8f9fa] drop-shadow-[3px_3px_0_#e63946]">
             FOR SOMEONE SPECIAL
@@ -878,9 +937,119 @@ export default function App() {
           </div>
         </main>
 
+        <section className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 pb-10 space-y-10">
+          <div className="pixel-panel p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
+              <div>
+                <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffd166] leading-relaxed">HER HALL OF FAME</p>
+                <p className="text-2xl text-[#ffafcc] mt-2">a tiny showcase of the girl who stole my heart</p>
+              </div>
+              <p className="text-lg text-[#cbd5e1]">replace photos in <span className="text-[#ffd166]">public/photos/</span></p>
+            </div>
+            <div className="relative overflow-hidden">
+              <div className="flex gap-4 marquee-track w-max">
+                {[...MORE_PHOTOS, ...MORE_PHOTOS].map((photo, i) => (
+                  <div key={i} className="w-[150px] sm:w-[180px] shrink-0">
+                    <div className="bg-[#0f1024] border-4 border-[#f8f9fa] p-1.5 shadow-[5px_5px_0_rgba(0,0,0,0.35)]">
+                      <div className="aspect-[3/4] bg-[#2a2550] overflow-hidden border-2 border-[#5b568a]">
+                        <img src={photo.src} alt={photo.label} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <p className="text-base text-[#ffd166] leading-tight truncate">{photo.label}</p>
+                        <span className="text-[#ffafcc] text-sm">♥</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="pixel-panel p-5 sm:p-6">
+              <p className="font-pixel text-[9px] sm:text-[10px] text-[#7dd3fc] leading-relaxed mb-2">MINI GAME: CATCH THE HEARTS</p>
+              <p className="text-xl text-[#f8f9fa] mb-4">Catch 10 floating hearts to unlock a cute reward.</p>
+              <div className="flex items-center gap-3 mb-4 flex-wrap">
+                <button onClick={startGame} className="pixel-btn bg-[#e63946] text-white px-4 py-2 text-[10px]">
+                  {gameRunning ? 'RESTART' : 'START GAME'}
+                </button>
+                <div className="bg-[#0f1024] border-2 border-[#5b568a] px-3 py-2">
+                  <span className="font-pixel text-[9px] text-[#ffd166]">SCORE: {gameScore}/10</span>
+                </div>
+                {gameWon && <span className="text-xl text-[#a7f3d0]">You won! 💖</span>}
+              </div>
+              <div className="relative h-72 sm:h-80 bg-[#0f1024] border-4 border-[#5b568a] overflow-hidden">
+                <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(#ffd166 1px, transparent 1px)', backgroundSize: '18px 18px' }} />
+                <div className="absolute top-2 left-2 text-sm text-[#cbd5e1]">tap the heart!</div>
+                {gameRunning && !gameWon && (
+                  <button
+                    onClick={catchHeart}
+                    className="absolute text-4xl sm:text-5xl transition-all duration-300 hover:scale-125"
+                    style={{ left: `${heartPos.x}%`, top: `${heartPos.y}%`, transform: 'translate(-50%, -50%)' }}
+                    aria-label="Catch heart"
+                  >
+                    💗
+                  </button>
+                )}
+                {!gameRunning && !gameWon && (
+                  <div className="absolute inset-0 flex items-center justify-center text-center p-4">
+                    <p className="font-pixel text-[10px] text-[#ffafcc] leading-relaxed">PRESS START<br/><span className="text-[#ffd166]">♥ ♥ ♥</span></p>
+                  </div>
+                )}
+                {gameWon && (
+                  <div className="absolute inset-0 flex items-center justify-center text-center p-6 bg-[#2d6a4f]/20">
+                    <div>
+                      <p className="text-5xl mb-3">💝</p>
+                      <p className="font-pixel text-[10px] sm:text-xs text-[#ffd166] leading-relaxed">YOU CAUGHT MY HEART!</p>
+                      <p className="text-2xl text-[#f8f9fa] mt-3">Christmas date coupon unlocked</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="pixel-panel p-5 sm:p-6">
+              <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffafcc] leading-relaxed mb-2">SEND A CHRISTMAS WISH</p>
+              <p className="text-xl text-[#f8f9fa] mb-4">Leave a sweet little wish on this page.</p>
+              <form onSubmit={sendWish} className="space-y-3 mb-4">
+                <input
+                  value={wishName}
+                  onChange={(e) => setWishName(e.target.value)}
+                  className="w-full bg-[#0f1024] border-4 border-[#5b568a] text-[#f8f9fa] text-xl px-3 py-2 outline-none focus:border-[#ffd166]"
+                  placeholder="Your name (optional)"
+                  maxLength={24}
+                />
+                <div className="flex gap-2">
+                  <input
+                    value={wishText}
+                    onChange={(e) => setWishText(e.target.value)}
+                    className="flex-1 bg-[#0f1024] border-4 border-[#5b568a] text-[#f8f9fa] text-xl px-3 py-2 outline-none focus:border-[#ffd166]"
+                    placeholder="Write a Christmas wish..."
+                    maxLength={80}
+                  />
+                  <button type="submit" className="pixel-btn bg-[#2d6a4f] text-white px-4 py-2 text-[10px]">SEND</button>
+                </div>
+              </form>
+              <div className="space-y-3 max-h-64 overflow-auto pixel-scroll pr-1">
+                {sentWishes.map((w, i) => (
+                  <div key={i} className="bg-[#0f1024] border-2 border-[#5b568a] p-3">
+                    <p className="font-pixel text-[8px] text-[#ffd166] mb-1 leading-relaxed">{w.from}</p>
+                    <p className="text-xl text-[#f8f9fa] leading-snug">{w.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="pixel-panel p-5 text-center bg-[#2a1a2f]">
+            <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffd166] leading-relaxed mb-3">ONE MORE THING...</p>
+            <p className="text-2xl sm:text-3xl text-[#ffafcc] leading-relaxed">You are the best gift I got this Christmas. 🎁</p>
+          </div>
+        </section>
+
         <footer className="relative z-20 pb-8 pt-2 text-center px-4">
           <p className="font-pixel text-[8px] sm:text-[9px] text-[#cbd5e1] leading-relaxed">
-            made with ♥ in pixels • merry christmas
+            made with ♥ by shishi in pixels • merry christmas
           </p>
         </footer>
       </div>
