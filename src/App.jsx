@@ -636,10 +636,10 @@ export default function App() {
     if (!gameRunning || gameWon) return
     setGameScore((s) => {
       const next = s + 1
-      if (next >= 10) {
+      if (next >= 5) {
         setGameWon(true)
         setGameRunning(false)
-        setSentWishes((w) => [{ from: 'Love Game', text: 'You caught 10 hearts! Reward: one giant virtual hug + a Christmas date coupon 💖' }, ...w])
+        setSentWishes((w) => [{ from: 'Love Game', text: 'You caught 5 hearts! Reward: one giant virtual hug + a Christmas date coupon 💖' }, ...w])
       }
       return next
     })
@@ -967,13 +967,13 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="pixel-panel p-5 sm:p-6">
               <p className="font-pixel text-[9px] sm:text-[10px] text-[#7dd3fc] leading-relaxed mb-2">MINI GAME: CATCH THE HEARTS</p>
-              <p className="text-xl text-[#f8f9fa] mb-4">Catch 10 floating hearts to unlock a cute reward.</p>
+              <p className="text-xl text-[#f8f9fa] mb-4">Catch 5 floating hearts to unlock a cute reward.</p>
               <div className="flex items-center gap-3 mb-4 flex-wrap">
                 <button onClick={startGame} className="pixel-btn bg-[#e63946] text-white px-4 py-2 text-[10px]">
                   {gameRunning ? 'RESTART' : 'START GAME'}
                 </button>
                 <div className="bg-[#0f1024] border-2 border-[#5b568a] px-3 py-2">
-                  <span className="font-pixel text-[9px] text-[#ffd166]">SCORE: {gameScore}/10</span>
+                  <span className="font-pixel text-[9px] text-[#ffd166]">SCORE: {gameScore}/5</span>
                 </div>
                 {gameWon && <span className="text-xl text-[#a7f3d0]">You won! 💖</span>}
               </div>
