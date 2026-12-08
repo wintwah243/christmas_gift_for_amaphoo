@@ -942,7 +942,7 @@ export default function App() {
             <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
               <div>
                 <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffd166] leading-relaxed">HER HALL OF FAME</p>
-                <p className="text-2xl text-[#ffafcc] mt-2">a tiny showcase of the girl who stole shi shi's heart</p>
+                <p className="text-2xl text-[#ffafcc] mt-2">a tiny showcase of the human who stole shi shi's heart</p>
               </div>
             </div>
             <div className="relative overflow-hidden">
