@@ -1042,7 +1042,7 @@ export default function App() {
 
           <div className="pixel-panel p-5 text-center bg-[#2a1a2f]">
             <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffd166] leading-relaxed mb-3">ONE MORE THING...</p>
-            <p className="text-2xl sm:text-3xl text-[#ffafcc] leading-relaxed">Meeting with you is the best gift I got this Christmas. 🎁</p>
+            <p className="text-2xl sm:text-3xl text-[#ffafcc] leading-relaxed">Meeting you is the best gift I got this Christmas. 🎁</p>
           </div>
         </section>
 
