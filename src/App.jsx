@@ -792,7 +792,7 @@ export default function App() {
               onClick={() => setShowLetter(true)}
               className="pixel-btn bg-[#7a3e2e] text-[#fff6e6] px-5 py-4 text-[10px] sm:text-[11px] flex items-center gap-3 w-full max-w-md justify-center"
             >
-              <span className="text-xl">💌</span> OPEN SECRET LOVE LETTER
+              <span className="text-xl">💌</span> CLICK TO OPEN SECRET LOVE LETTER
             </button>
 
             <div className="pixel-panel p-4 w-full max-w-md bg-[#1b2a22]">
@@ -942,7 +942,7 @@ export default function App() {
             <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
               <div>
                 <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffd166] leading-relaxed">HER HALL OF FAME</p>
-                <p className="text-2xl text-[#ffafcc] mt-2">a tiny showcase of the girl who stole my heart</p>
+                <p className="text-2xl text-[#ffafcc] mt-2">a tiny showcase of the girl who stole shi shi's heart</p>
               </div>
             </div>
             <div className="relative overflow-hidden">
