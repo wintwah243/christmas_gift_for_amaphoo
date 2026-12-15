@@ -21,7 +21,7 @@ const GIFT_MESSAGES = [
     id: 'gift2',
     label: 'Gift 2',
     title: 'Reason I Like You #1',
-    text: "You have this magic way of making everything around you warmer. Even winter feels cozy when I think of you.",
+    text: "If it is not you, it is not anyone.",
   },
   {
     id: 'gift3',
@@ -32,10 +32,10 @@ const GIFT_MESSAGES = [
 ]
 
 const ORNAMENT_MESSAGES = [
-  { id: 'o1', color: '#e63946', top: '28%', left: '44%', title: 'Reason I Like You #2', text: 'Your laugh is my favorite sound effect.' },
+  { id: 'o1', color: '#e63946', top: '28%', left: '44%', title: 'Reason I Like You #2', text: 'Picture perfect you dont need no filter.' },
   { id: 'o2', color: '#ffd166', top: '38%', left: '58%', title: 'Reason I Like You #3', text: 'You make my world feel softer and brighter.' },
   { id: 'o3', color: '#ffafcc', top: '46%', left: '36%', title: 'A Tiny Confession', text: 'I look for you in every room, like a hidden bonus level.' },
-  { id: 'o4', color: '#7dd3fc', top: '56%', left: '54%', title: 'Reason I Like You #4', text: 'Being around you feels like home.' },
+  { id: 'o4', color: '#7dd3fc', top: '56%', left: '54%', title: 'Reason I Like You #4', text: 'You got a smile that could light up the whole town.' },
 ]
 
 const LETTER_TEXT = `Dear my favorite person,
@@ -472,6 +472,16 @@ const MORE_PHOTOS = [
   { src: '/photos/photo9.JPG', label: 'dream girl' },
 ]
 
+const CHAT_REVEAL_IMAGES = MORE_PHOTOS.map((photo) => photo.src)
+
+const CHAT_SUGGESTIONS = [
+  { question: 'Show me the most beautiful girl in the world.' },
+  { question: 'Show me the girl shishi cant stop thinking about.' },
+  { question: 'Show me the sweetest smile ever.' },
+  { question: 'Show me my favorite gift.' },
+  { question: 'Show me someone I cant help falling in love with.' },
+]
+
 export default function App() {
   const [unlocked, setUnlocked] = useState(false)
   const [birthdayInput, setBirthdayInput] = useState('')
@@ -495,13 +505,26 @@ export default function App() {
   const [heartPos, setHeartPos] = useState({ x: 40, y: 40 })
   const [gameRunning, setGameRunning] = useState(false)
   const [gameWon, setGameWon] = useState(false)
+  const [chatInput, setChatInput] = useState('')
+  const [chatMessages, setChatMessages] = useState([])
+  const [chatTyping, setChatTyping] = useState(false)
   const audioRef = useRef(null)
   const lyricRefs = useRef([])
+  const chatTimerRef = useRef(null)
+  const chatScrollRef = useRef(null)
+  const lastChatImageRef = useRef('')
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
     window.scrollTo(0, 0)
   }, [])
+
+  useEffect(() => () => clearTimeout(chatTimerRef.current), [])
+
+  useEffect(() => {
+    const el = chatScrollRef.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+  }, [chatMessages, chatTyping])
 
   useEffect(() => {
     const a = audioRef.current
@@ -660,6 +683,26 @@ export default function App() {
     const from = wishName.trim() || 'Someone sweet'
     setSentWishes((w) => [{ from, text }, ...w].slice(0, 8))
     setWishText('')
+  }
+
+  const getRandomChatImage = () => {
+    const pool = CHAT_REVEAL_IMAGES.filter((src) => src !== lastChatImageRef.current)
+    const next = pool[Math.floor(Math.random() * pool.length)] || CHAT_REVEAL_IMAGES[0]
+    lastChatImageRef.current = next
+    return next
+  }
+
+  const sendChatQuestion = (question) => {
+    const clean = question.trim()
+    if (!clean) return
+    setChatMessages((m) => [...m, { from: 'user', text: clean }])
+    setChatInput('')
+    setChatTyping(true)
+    clearTimeout(chatTimerRef.current)
+    chatTimerRef.current = setTimeout(() => {
+      setChatMessages((m) => [...m, { from: 'bot', image: getRandomChatImage() }])
+      setChatTyping(false)
+    }, 650)
   }
 
   return (
@@ -1043,6 +1086,75 @@ export default function App() {
           <div className="pixel-panel p-5 text-center bg-[#2a1a2f]">
             <p className="font-pixel text-[9px] sm:text-[10px] text-[#ffd166] leading-relaxed mb-3">ONE MORE THING...</p>
             <p className="text-2xl sm:text-3xl text-[#ffafcc] leading-relaxed">Meeting you is the best gift I got this Christmas. 🎁</p>
+          </div>
+
+          <div className="pixel-panel p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
+              <div>
+                <p className="font-pixel text-[9px] sm:text-[11px] text-[#7dd3fc] leading-relaxed">CHRISTMAS CHAT BUDDY</p>
+                <p className="text-2xl text-[#ffafcc] mt-2">each reply reveals one of her photos</p>
+              </div>
+              <button
+                onClick={() => setChatMessages([])}
+                className="pixel-btn bg-[#5b568a] text-white px-3 py-2 text-[8px]"
+              >
+                RESET CHAT
+              </button>
+            </div>
+
+            <div ref={chatScrollRef} className="bg-[#0f1024] border-4 border-[#5b568a] h-96 overflow-auto pixel-scroll p-4 space-y-4">
+              {chatMessages.map((message, i) => (
+                message.from === 'bot' ? (
+                  <div key={i} className="flex justify-start">
+                    <div className="w-40 sm:w-56 bg-[#0f1024] border-4 border-[#ffafcc] p-1.5 shadow-[5px_5px_0_rgba(0,0,0,0.35)] pop-in">
+                      <div className="aspect-[3/4] bg-[#2a2550] overflow-hidden border-2 border-[#5b568a]">
+                        <img src={message.image} alt="A sweet surprise photo" className="w-full h-full object-cover" />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div key={i} className="flex justify-end">
+                    <div className="max-w-[78%] bg-[#1b4332] border-2 border-[#a7f3d0] p-3">
+                      <p className="font-pixel text-[7px] text-[#a7f3d0] mb-2 leading-relaxed">YOU</p>
+                      <p className="text-xl sm:text-2xl text-[#f8f9fa] leading-snug">{message.text}</p>
+                    </div>
+                  </div>
+                )
+              ))}
+              {chatTyping && (
+                <div className="flex items-center gap-2 text-[#ffafcc]">
+                  <span className="text-2xl animate-pulse">●</span>
+                  <span className="text-lg">CHAT BUDDY IS TYPING...</span>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5">
+              <p className="font-pixel text-[8px] sm:text-[9px] text-[#ffd166] leading-relaxed">SUGGESTED QUESTIONS</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {CHAT_SUGGESTIONS.map((suggestion, i) => (
+                  <button
+                    key={i}
+                    onClick={() => sendChatQuestion(suggestion.question)}
+                    className="pixel-btn bg-[#2a2550] text-[#ffd166] px-3 py-2 text-[7px] sm:text-[8px] leading-relaxed"
+                  >
+                    {suggestion.question}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <form onSubmit={(e) => { e.preventDefault(); sendChatQuestion(chatInput) }} className="mt-5 flex gap-2">
+              <input
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                className="flex-1 bg-[#0f1024] border-4 border-[#5b568a] text-[#f8f9fa] text-xl px-3 py-2 outline-none focus:border-[#7dd3fc]"
+                placeholder="Type your own question..."
+                maxLength={120}
+              />
+              <button type="submit" className="pixel-btn bg-[#2d6a4f] text-white px-4 py-2 text-[9px]">SEND</button>
+            </form>
+            <p className="text-sm text-[#cbd5e1] mt-3">Replace the six reveal photos in <span className="text-[#ffd166]">public/photos/photo4.jpg - photo9.JPG</span>, or edit <span className="text-[#ffd166]">MORE_PHOTOS</span>.</p>
           </div>
         </section>
 
