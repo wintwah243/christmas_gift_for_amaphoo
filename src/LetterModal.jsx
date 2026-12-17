@@ -3,17 +3,16 @@ import { useEffect, useRef, useState } from 'react'
 const RSVP_WEBHOOK = import.meta.env.VITE_RSVP_WEBHOOK_URL
 const HEART_POSITIONS = [5, 15, 24, 33, 42, 51, 60, 69, 78, 87, 95]
 
-async function sendReply(invite, answer, signal) {
+async function sendReply(answer, signal) {
   const response = await fetch(RSVP_WEBHOOK, {
     method: 'POST',
-    body: new URLSearchParams({ invite, action: 'submit', answer }),
+    body: new URLSearchParams({ action: 'submit', answer }),
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
   })
 
   const result = await response.json()
-  if (response.status === 404 && result?.state === 'invalid') return { state: 'invalid' }
   if (!response.ok || result?.state !== 'sent') throw new Error('RSVP delivery was not confirmed')
   return { state: 'sent', answer }
 }
@@ -22,11 +21,9 @@ export default function LetterModal({ onClose, text }) {
   const dialogRef = useRef(null)
   const titleRef = useRef(null)
   const requestRef = useRef(null)
-  const [invite] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('invite'))
   const [result, setResult] = useState({ state: 'ready' })
-  const available = Boolean(RSVP_WEBHOOK && invite)
-  const view = available ? result.state : 'unavailable'
-  const canReply = available && view !== 'submitting' && view !== 'invalid'
+  const view = RSVP_WEBHOOK ? result.state : 'unavailable'
+  const canReply = Boolean(RSVP_WEBHOOK) && view !== 'submitting'
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -43,7 +40,7 @@ export default function LetterModal({ onClose, text }) {
     requestRef.current = controller
     setResult({ state: 'submitting' })
     try {
-      const next = await sendReply(invite, answer, controller.signal)
+      const next = await sendReply(answer, controller.signal)
       if (!controller.signal.aborted) setResult(next)
     } catch {
       if (!controller.signal.aborted) setResult({ state: 'error' })
@@ -85,8 +82,7 @@ export default function LetterModal({ onClose, text }) {
           <div role="status">
             {view === 'submitting' && <p>Sending your reply…</p>}
             {view === 'error' && <p>Couldn’t confirm delivery. You can choose an answer again.</p>}
-            {view === 'unavailable' && !RSVP_WEBHOOK && <p>Replies aren’t set up yet.</p>}
-            {(view === 'invalid' || (view === 'unavailable' && RSVP_WEBHOOK)) && <p>Open your invitation link to reply.</p>}
+            {view === 'unavailable' && <p>Replies aren’t set up yet.</p>}
             {view === 'sent' && (
               <div className="letter-result">
                 <span aria-hidden="true">{result.answer === 'yes' ? '💖' : '😔'}</span>

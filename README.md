@@ -1,11 +1,11 @@
 # Christmas letter and Telegram RSVP
 
-Run `npm install` and `npm run dev` to preview the site. The letter can be opened without a webhook. Replying requires a configured webhook and a private invite link.
+Run `npm install` and `npm run dev` to preview the site. The letter can be opened without a webhook. When a webhook is configured, visitors can reply using the regular site URL.
 
 ## Set up the Make webhook
 
 1. In the new scenario's module search, choose **Webhooks → Custom webhook**. Click **Add** next to **Webhook**, name it **Christmas RSVP**, and save. Leave API key authentication blank for this browser integration. Copy the generated HTTPS URL.
-2. Add or detect the three text fields `invite`, `action`, and `answer` in the custom webhook. To detect the fields, put the module into listening mode and POST a sample form with `invite=setup-sample&action=submit&answer=yes` before connecting any sending modules. Save the scenario.
+2. Add or detect the text fields `action` and `answer` in the custom webhook. To detect the fields, put the module into listening mode and POST a sample form with `action=submit&answer=yes` before connecting any sending modules. Save the scenario.
 
 ## Create and connect the Telegram bot
 
@@ -16,22 +16,21 @@ Run `npm install` and `npm run dev` to preview the site. The letter can be opene
 
 ## Send each reply to Telegram
 
-1. Generate a private invite key by running `openssl rand -hex 32` in Terminal. Save the key for the Make filter and the invitation link.
-2. In the **Christmas RSVP** scenario, insert a **Router** between **Custom webhook** and **Telegram Bot**. On the Telegram route, add a filter that checks all three conditions: `invite` equals the private key, `action` equals `submit`, and `answer` equals `yes` or `no`. Map the webhook's `answer` into **Text**, for example `Christmas date reply: [answer]`. Optionally include the current time formatted for `Asia/Yangon`.
-3. After **Telegram Bot**, add **Webhooks → Webhook response**. Set **Status** to `200` and **Body** to `{"state":"sent"}`. Put this response after the Telegram module so the site confirms delivery only after Make sends the DM.
-4. Add a fallback route from the Router directly to **Webhook response** with **Status** `404` and **Body** `{"state":"invalid"}`. On both response modules, add **Custom headers** `Content-Type: application/json` and `Access-Control-Allow-Origin: https://your-site.onrender.com` with your actual site origin. If using the same webhook locally, return the matching allowed origin and include `Vary: Origin`.
-5. Save and activate the scenario with **Immediately as data arrives**. The website sends an HTTPS POST with form fields `invite`, `action=submit`, and `answer`. Each successful submission creates a separate DM, including repeat selections on the same invitation. The flow does not need a Data Store.
+1. In the **Christmas RSVP** scenario, insert a **Router** between **Custom webhook** and **Telegram Bot**. On the Telegram route, use two filter groups joined by **OR**. In both groups, require `action` to equal `submit`. In one group require `answer` to equal `yes`. In the other group require `answer` to equal `no`. When updating the previous setup, remove the `invite` condition from both groups. If the custom webhook uses a manually defined data structure with `invite` marked required, remove it or mark it optional.
+2. Map the webhook's `answer` into the Telegram module's **Text**, for example `Christmas date reply: [answer]`. Optionally include the current time formatted for `Asia/Yangon`. Add **Webhooks → Webhook response** after Telegram. Set **Status** to `200` and **Body** to `{"state":"sent"}` so the site confirms delivery after Make sends the DM.
+3. Add a fallback route from the Router directly to **Webhook response** with **Status** `404` and **Body** `{"state":"invalid"}`. On both response modules, add **Custom headers** `Content-Type: application/json` and `Access-Control-Allow-Origin: https://your-site.onrender.com` with your actual site origin. If using the same webhook locally, return the matching allowed origin and include `Vary: Origin`.
+4. Save and activate the scenario with **Immediately as data arrives**. The website sends an HTTPS POST with form fields `action=submit` and `answer`. Each successful submission creates a separate DM. Anyone who can access the site can submit.
 
-For an end-to-end check, use one invite to send **No → Yes → Yes**. Confirm three individual Telegram DMs and that both buttons become available after each request. Try a different, invalid key and confirm no DM is sent.
+For an end-to-end check, open the site's regular URL and send **No → Yes → Yes**. Confirm three individual Telegram DMs and that both buttons become available after each request.
 
 ## Update the existing Render Static Site
 
 1. Make sure the branch connected to Render contains the RSVP code. The repo's `.node-version` selects the Node version verified locally. If the existing Render service has a `NODE_VERSION` override, use `24.17.0` or remove the override to use the repo setting.
 2. In the existing site's **Settings**, verify the build command is `npm run build` with Render's default dependency installation, and the publish directory is `dist`. If you disabled automatic dependency installation, use `npm ci && npm run build`.
 3. Open the existing site's **Environment → Add variable**. Set the key to `VITE_RSVP_WEBHOOK_URL` and paste the **Custom webhook** HTTPS URL as its value. Choose **Save, rebuild, and deploy** so Vite embeds the URL in the new client build. The public build includes this URL. Keep the Telegram token and chat ID in Make.
-4. Open `https://your-site.onrender.com/#invite=YOUR_TEST_KEY` in a browser. Unlock the page, open the letter, submit **No** and then **Yes**, and confirm both DMs. If you used a dedicated test key, replace it in the Make filter before sharing the actual invitation.
+4. Open `https://your-site.onrender.com/` in a browser. Unlock the page, open the letter, submit **No** and then **Yes**, and confirm both DMs.
 
-For local testing, copy `.env.example` to `.env.local`, set the same variable, and restart Vite. Local env files are ignored by Git. The private invite key authorizes replies, and the birthday prompt serves as a visual gate.
+For local testing, copy `.env.example` to `.env.local`, set the same variable, and restart Vite. Local env files are ignored by Git.
 
 # React + Vite
 
