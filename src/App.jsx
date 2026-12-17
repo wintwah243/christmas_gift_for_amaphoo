@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import LetterModal from './LetterModal.jsx'
 
 const LYRICS = [
   // { time: 0, text: '♪ (Add your timed lyrics in src/App.jsx) ♪' },
@@ -384,7 +385,7 @@ function MusicPlayer({ audioRef, playing, setPlaying, currentTime, duration, onS
   )
 }
 
-function DialogueModal({ open, title, text, onClose, actions }) {
+function DialogueModal({ open, title, text, onClose }) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090a18]/70" onClick={onClose}>
@@ -395,58 +396,6 @@ function DialogueModal({ open, title, text, onClose, actions }) {
         <h3 className="font-pixel text-[12px] sm:text-[14px] text-[#ffd166] leading-relaxed mb-4 mt-2">{title}</h3>
         <p className="text-2xl leading-relaxed text-[#f8f9fa] whitespace-pre-line">{text}</p>
         <div className="mt-6 flex flex-wrap gap-3 justify-end">
-          {actions ? actions : (
-            <button onClick={onClose} className="pixel-btn bg-[#2d6a4f] text-white px-4 py-2 text-[10px]">
-              CLOSE
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function LetterModal({ open, onClose, text }) {
-  const [shown, setShown] = useState('')
-  const [done, setDone] = useState(false)
-  useEffect(() => {
-    if (!open) return
-    let i = 0
-    const id = setInterval(() => {
-      i += 2
-      if (i >= text.length) {
-        clearInterval(id)
-        setDone(true)
-        setShown(text)
-        return
-      }
-      setShown(text.slice(0, i))
-    }, 28)
-    return () => clearInterval(id)
-  }, [open, text])
-
-  const displayText = open ? shown : ''
-  const isDone = open ? done : false
-
-  if (!open) return null
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090a18]/75" onClick={onClose}>
-      <div className="pixel-panel max-w-2xl w-full p-5 sm:p-7 pop-in relative max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
-        <div className="absolute -top-3 left-6 bg-[#ffafcc] px-3 py-1 border-2 border-white">
-          <span className="font-pixel text-[9px] text-[#1a1833]">LOVE LETTER</span>
-        </div>
-        <div className="flex items-center gap-3 mb-4 mt-2">
-          <span className="text-2xl">📜</span>
-          <h3 className="font-pixel text-[11px] sm:text-[13px] text-[#ffd166] leading-relaxed">A Christmas Letter For You</h3>
-        </div>
-        <div className="bg-[#f8f1e3] text-[#2a1f14] border-4 border-[#c9a97a] p-4 sm:p-6 overflow-auto pixel-scroll min-h-[220px]">
-          <p className="text-2xl sm:text-[28px] leading-relaxed whitespace-pre-line font-[VT323]">
-            {displayText}
-            {open && !isDone && <span className="inline-block w-3 h-6 bg-[#2a1f14] ml-1 align-middle animate-pulse" />}
-          </p>
-        </div>
-        <div className="mt-5 flex justify-between items-center gap-3 flex-wrap">
-          <p className="text-lg text-[#ffafcc]">made with love & pixels</p>
           <button onClick={onClose} className="pixel-btn bg-[#2d6a4f] text-white px-4 py-2 text-[10px]">
             CLOSE
           </button>
@@ -455,6 +404,7 @@ function LetterModal({ open, onClose, text }) {
     </div>
   )
 }
+
 const BIRTHDAY_PASSWORD = '2051999'
 
 const CRUSH_PHOTOS = [
@@ -479,12 +429,11 @@ export default function App() {
   const [birthdayError, setBirthdayError] = useState('')
   const [started, setStarted] = useState(false)
   const [showLetter, setShowLetter] = useState(false)
-  const [dialogue, setDialogue] = useState({ open: false, title: '', text: '', actions: null })
+  const [dialogue, setDialogue] = useState({ open: false, title: '', text: '' })
   const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [volume, setVolume] = useState(0.8)
-  const [dateAnswer, setDateAnswer] = useState('')
   const [audioSrc, setAudioSrc] = useState('/music/mistletoe.mp3')
   const [lyricOffset, setLyricOffset] = useState(2)
   const [wishName, setWishName] = useState('')
@@ -564,39 +513,10 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
 
-  const openDialogue = (title, text, actions = null) => setDialogue({ open: true, title, text, actions })
+  const openDialogue = (title, text) => setDialogue({ open: true, title, text })
   const closeDialogue = () => setDialogue((d) => ({ ...d, open: false }))
 
-  const handleGiftClick = (g) => {
-    if (g.id === 'gift3') {
-      openDialogue(
-        g.title,
-        `${g.text}\n\nWill you go on a Christmas date with me?`,
-        <div className="flex flex-wrap gap-3 justify-end">
-          <button
-            onClick={() => {
-              setDateAnswer('yes')
-              openDialogue('YAY! ♥', "You just made this the best Christmas ever. It's a date! 🎄")
-            }}
-            className="pixel-btn bg-[#e63946] text-white px-4 py-2 text-[10px]"
-          >
-            YES
-          </button>
-          <button
-            onClick={() => {
-              setDateAnswer('definitely')
-              openDialogue('DOUBLE YAY! ♥♥', "DEFINITELY YES was the correct answer. My heart is doing a victory dance!")
-            }}
-            className="pixel-btn bg-[#ffafcc] text-[#1a1833] px-4 py-2 text-[10px]"
-          >
-            DEFINITELY YES
-          </button>
-        </div>,
-      )
-      return
-    }
-    openDialogue(g.title, g.text)
-  }
+  const handleGiftClick = (g) => openDialogue(g.title, g.text)
 
   const handleOrnamentClick = (o) => openDialogue(o.title, o.text)
 
@@ -795,28 +715,6 @@ export default function App() {
             >
               <span className="text-xl">💌</span> CLICK TO OPEN SECRET LOVE LETTER
             </button>
-
-            <div className="pixel-panel p-4 w-full max-w-md bg-[#1b2a22]">
-              <p className="font-pixel text-[9px] text-[#a7f3d0] mb-2 leading-relaxed">STATUS</p>
-              <p className="text-xl text-[#f8f9fa] leading-relaxed">
-                {dateAnswer === 'definitely'
-                  ? "Date status: DEFINITELY YES!!! ♥♥♥"
-                  : dateAnswer === 'yes'
-                    ? "Date status: It's a YES! ♥"
-                    : 'Date status: waiting for your answer under the tree...'}
-              </p>
-            </div>
-
-            <div className="pixel-panel p-4 w-full max-w-md bg-[#1b2a22]">
-              <p className="font-pixel text-[9px] text-[#a7f3d0] mb-2 leading-relaxed">STATUS</p>
-              <p className="text-xl text-[#f8f9fa] leading-relaxed">
-                {dateAnswer === 'definitely'
-                  ? "Date status: DEFINITELY YES!!! ♥♥♥"
-                  : dateAnswer === 'yes'
-                    ? "Date status: It's a YES! ♥"
-                    : 'Date status: waiting for your answer under the tree...'}
-              </p>
-            </div>
           </div>
 
           {/* center: photos + tree */}
@@ -1058,10 +956,9 @@ export default function App() {
         open={dialogue.open}
         title={dialogue.title}
         text={dialogue.text}
-        actions={dialogue.actions}
         onClose={closeDialogue}
       />
-      <LetterModal open={showLetter} onClose={() => setShowLetter(false)} text={LETTER_TEXT} />
+      {showLetter && <LetterModal onClose={() => setShowLetter(false)} text={LETTER_TEXT} />}
     </div>
   )
 }
