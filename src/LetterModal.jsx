@@ -70,7 +70,7 @@ export default function LetterModal({ onClose, text }) {
       <article className="letter-paper">
         <header className="letter-header">
           <span className="letter-envelope" aria-hidden="true"><span>♥</span></span>
-          <h2 ref={titleRef} id="letter-title" className="font-pixel" tabIndex={-1}>A Christmas Letter For You</h2>
+          <h2 ref={titleRef} id="letter-title" className="font-pixel" tabIndex={-1}>A Christmas Letter For Ama phoo </h2>
         </header>
         <p className="letter-message">{text}</p>
         <section className="letter-rsvp" aria-labelledby="rsvp-question">

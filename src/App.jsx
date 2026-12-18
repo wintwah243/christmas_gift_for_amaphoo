@@ -47,7 +47,7 @@ I wanted to make you something a little different this year — something small,
 
 You have this beautiful way of making the world feel brighter. Your smile, your laugh, the little things you do... they mean more to me than I can fit into one pixel letter.
 
-So here's my Christmas wish: more laughs with you, more sweet moments, and maybe... a Christmas date?
+So here's my Christmas wish: maybe... a Christmas date?
 
 Always cheering for you,
 Shi ♥`
@@ -405,6 +405,45 @@ function DialogueModal({ open, title, text, onClose }) {
   )
 }
 
+function PhotoModal({ photo, onClose }) {
+  const dialogRef = useRef(null)
+  const caption = photo.caption ?? photo.label
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+
+  function close() {
+    dialogRef.current.close()
+    onClose()
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="photo-dialog"
+      aria-labelledby="photo-caption"
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close()
+      }}
+    >
+      <figure className="photo-preview">
+        <figcaption className="photo-preview-bar">
+          <span id="photo-caption">{caption}</span>
+          <button type="button" className="photo-close" aria-label="Close photo" onClick={close}>×</button>
+        </figcaption>
+        <img src={photo.src} alt={caption} />
+      </figure>
+    </dialog>
+  )
+}
+
 const BIRTHDAY_PASSWORD = '2051999'
 
 const CRUSH_PHOTOS = [
@@ -429,6 +468,7 @@ export default function App() {
   const [birthdayError, setBirthdayError] = useState('')
   const [started, setStarted] = useState(false)
   const [showLetter, setShowLetter] = useState(false)
+  const [selectedPhoto, setSelectedPhoto] = useState(null)
   const [dialogue, setDialogue] = useState({ open: false, title: '', text: '' })
   const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
@@ -694,6 +734,19 @@ export default function App() {
           <p className="mt-4 text-2xl sm:text-3xl text-[#ffafcc]">
             a cozy little winter world made just for ama phoo phoo
           </p>
+          <button
+            type="button"
+            className="secret-letter-cta"
+            aria-haspopup="dialog"
+            onClick={() => setShowLetter(true)}
+          >
+            <span className="secret-letter-icon" aria-hidden="true"><span>♥</span></span>
+            <span className="secret-letter-copy">
+              <span className="font-pixel">Secret Love Letter</span>
+              <span>Open your letter</span>
+            </span>
+            <span className="secret-letter-arrow" aria-hidden="true">→</span>
+          </button>
         </header>
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-6 lg:gap-4 items-start">
@@ -708,13 +761,6 @@ export default function App() {
                 <li><span className="text-[#a7f3d0]">♥</span> Play our song & read the lyrics</li>
               </ul>
             </div>
-
-            <button
-              onClick={() => setShowLetter(true)}
-              className="pixel-btn bg-[#7a3e2e] text-[#fff6e6] px-5 py-4 text-[10px] sm:text-[11px] flex items-center gap-3 w-full max-w-md justify-center"
-            >
-              <span className="text-xl">💌</span> CLICK TO OPEN SECRET LOVE LETTER
-            </button>
           </div>
 
           {/* center: photos + tree */}
@@ -748,9 +794,15 @@ export default function App() {
                         />
                       </div>
                       <div className="bg-[#0f1024] border-4 border-[#f8f9fa] p-1.5 shadow-[6px_6px_0_rgba(0,0,0,0.35)] rotate-[-2deg]" style={{ transform: `rotate(${[-2.5, 2, -1.5][i % 3]}deg)` }}>
-                        <div className="aspect-[3/4] bg-[#2a2550] overflow-hidden border-2 border-[#5b568a]">
+                        <button
+                          type="button"
+                          className="photo-thumbnail aspect-[3/4] bg-[#2a2550] overflow-hidden border-2 border-[#5b568a]"
+                          aria-label={`Enlarge photo: ${photo.caption}`}
+                          aria-haspopup="dialog"
+                          onClick={() => setSelectedPhoto(photo)}
+                        >
                           <img src={photo.src} alt={photo.caption} className="w-full h-full object-cover" />
-                        </div>
+                        </button>
                         <p className="text-base sm:text-lg text-center text-[#ffd166] mt-1.5 leading-tight font-['VT323']">{photo.caption}</p>
                       </div>
                     </div>
@@ -849,9 +901,15 @@ export default function App() {
                 {[...MORE_PHOTOS, ...MORE_PHOTOS].map((photo, i) => (
                   <div key={i} className="w-[150px] sm:w-[180px] shrink-0">
                     <div className="bg-[#0f1024] border-4 border-[#f8f9fa] p-1.5 shadow-[5px_5px_0_rgba(0,0,0,0.35)]">
-                      <div className="aspect-[3/4] bg-[#2a2550] overflow-hidden border-2 border-[#5b568a]">
+                      <button
+                        type="button"
+                        className="photo-thumbnail aspect-[3/4] bg-[#2a2550] overflow-hidden border-2 border-[#5b568a]"
+                        aria-label={`Enlarge photo: ${photo.label}`}
+                        aria-haspopup="dialog"
+                        onClick={() => setSelectedPhoto(photo)}
+                      >
                         <img src={photo.src} alt={photo.label} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy" />
-                      </div>
+                      </button>
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <p className="text-base text-[#ffd166] leading-tight truncate">{photo.label}</p>
                         <span className="text-[#ffafcc] text-sm">♥</span>
@@ -959,6 +1017,7 @@ export default function App() {
         onClose={closeDialogue}
       />
       {showLetter && <LetterModal onClose={() => setShowLetter(false)} text={LETTER_TEXT} />}
+      {selectedPhoto && <PhotoModal photo={selectedPhoto} onClose={() => setSelectedPhoto(null)} />}
     </div>
   )
 }

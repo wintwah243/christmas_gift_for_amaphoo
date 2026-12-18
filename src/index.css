@@ -181,8 +181,189 @@ canvas {
 .marquee-track {
   animation: marquee 28s linear infinite;
 }
-.marquee-track:hover {
+.marquee-track:hover,
+.marquee-track:focus-within {
   animation-play-state: paused;
+}
+
+.photo-thumbnail {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.photo-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: min(60rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  color: var(--gold);
+  background: var(--night);
+  border: 3px solid var(--snow);
+  box-shadow: 0 0 0 3px #5b568a;
+}
+
+.photo-dialog::backdrop {
+  background: #090a18e8;
+}
+
+.photo-preview {
+  padding: 0.5rem;
+}
+
+.photo-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.photo-preview-bar span {
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
+.photo-preview img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 6.5rem);
+  margin-inline: auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.photo-close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid #5b568a;
+  background: var(--panel);
+  color: var(--snow);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.photo-close:hover {
+  border-color: var(--gold);
+}
+
+.photo-close:focus-visible,
+.photo-thumbnail:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.secret-letter-cta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.65rem, 3vw, 1rem);
+  width: min(100%, 23rem);
+  margin: 1.4rem auto 0.65rem;
+  padding: clamp(0.7rem, 3vw, 0.95rem);
+  border: 2px solid #fff1e9;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #fff0e7, #ffd2e2 62%, #f8abc8);
+  color: #61233f;
+  text-align: left;
+  box-shadow: 0 5px 0 #963d64, 0 9px 0 #371c39, 0 0 24px #ff93bf45;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.secret-letter-cta:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 5px;
+}
+
+.secret-letter-icon {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  width: clamp(2.5rem, 12vw, 3.35rem);
+  aspect-ratio: 1.25;
+  place-items: center;
+  border: 2px solid #b94e79;
+  border-radius: 0.35rem;
+  overflow: hidden;
+  background: linear-gradient(32deg, #efa3bd 49%, transparent 50%),
+    linear-gradient(-32deg, #f4b2c7 49%, #fbd1df 50%);
+  box-shadow: 2px 3px 0 #ac527647;
+  transform: rotate(-8deg);
+  transition: transform 160ms ease;
+}
+
+.secret-letter-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff0ef;
+  clip-path: polygon(0 0, 100% 0, 50% 68%);
+}
+
+.secret-letter-icon span {
+  display: grid;
+  width: 1.12rem;
+  aspect-ratio: 1;
+  place-items: center;
+  margin-top: 0.25rem;
+  border-radius: 50%;
+  background: #9b3157;
+  color: #fff4e7;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.secret-letter-copy {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.secret-letter-copy .font-pixel {
+  font-size: clamp(0.6rem, 2.5vw, 0.75rem);
+  line-height: 1.65;
+}
+
+.secret-letter-copy > span:last-child {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.secret-letter-arrow {
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #8b3155;
+  color: #fff4e7;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .secret-letter-cta:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 #963d64, 0 12px 0 #371c39, 0 0 32px #ff93bf70;
+  }
+
+  .secret-letter-cta:hover .secret-letter-icon {
+    transform: translateY(-2px) rotate(0);
+  }
+}
+
+.secret-letter-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #963d64, 0 4px 0 #371c39;
 }
 
 
@@ -396,7 +577,15 @@ canvas {
     display: none;
   }
 
-  .letter-dialog .pixel-btn {
+  .letter-dialog .pixel-btn,
+  .secret-letter-cta,
+  .secret-letter-icon {
     transition: none;
+  }
+
+  .secret-letter-cta:hover,
+  .secret-letter-cta:active,
+  .secret-letter-cta:hover .secret-letter-icon {
+    transform: none;
   }
 }
